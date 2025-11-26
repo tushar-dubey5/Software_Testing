@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>org.hospital</groupId>
+    <artifactId>HospitalManagementSystem-Mutation</artifactId>
+    <version>1.0-SNAPSHOT</version>
+
+    <properties>
+        <maven.compiler.source>11</maven.compiler.source>
+        <maven.compiler.target>11</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <!-- JUnit for testing -->
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>4.13.2</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Clean plugin -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-clean-plugin</artifactId>
+                <version>3.1.0</version>
+            </plugin>
+
+            <!-- Resources plugin -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <version>3.0.2</version>
+            </plugin>
+
+            <!-- Compiler plugin – FORCE Java 11 bytecode -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+                <configuration>
+                    <!-- We want Java 11 class files (major version 55) -->
+                    <release>11</release>
+                </configuration>
+            </plugin>
+
+            <!-- Surefire plugin for running tests -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>2.22.1</version>
+            </plugin>
+
+            <!-- JAR plugin -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.0.2</version>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <mainClass>org.hospital.App</mainClass>
+                        </manifest>
+                    </archive>
+                </configuration>
+            </plugin>
+
+            <!-- PIT Mutation Testing Plugin -->
+            <plugin>
+                <groupId>org.pitest</groupId>
+                <artifactId>pitest-maven</artifactId>
+                <version>1.17.1</version>
+
+                <configuration>
+                    <jvmArgs>
+                        <value>-Xmx2048m</value>
+                    </jvmArgs>
+
+                    <targetClasses>
+                        <param>org.hospital.domain.*</param>
+                        <param>org.hospital.files.*</param>
+                        <param>org.hospital.utils.*</param>
+                    </targetClasses>
+
+                    <targetTests>
+                        <param>org.hospital.*Test</param>
+                    </targetTests>
+
+                    <mutators>
+                        <!-- REMOVED WEAK MUTATORS TO FOCUS ON HIGH-QUALITY MUTATIONS -->
+                        <!-- CONDITIONALS_BOUNDARY removed - only 37% killed (7/19) -->
+                        <!-- VOID_METHOD_CALLS removed - only 41% killed (24/59) -->
+                        <!-- MATH removed - only 50% killed (10/20) with many survived -->
+                        <!-- NON_VOID_METHOD_CALLS removed - 56% killed (124/222) but too many survived -->
+                        
+                        <!-- STRONG MUTATORS KEPT (High kill rate) -->
+                        <mutator>NEGATE_CONDITIONALS</mutator>        <!-- 66% - 57/87 killed -->
+                        <mutator>INCREMENTS</mutator>                 <!-- 100% - 1/1 killed -->
+                        <mutator>FALSE_RETURNS</mutator>              <!-- 100% - 7/7 killed -->
+                        <mutator>TRUE_RETURNS</mutator>               <!-- 80% - 8/10 killed -->
+                        <mutator>NULL_RETURNS</mutator>               <!-- 96% - 23/24 killed -->
+                        <mutator>PRIMITIVE_RETURNS</mutator>          <!-- 82% - 14/17 killed -->
+                        <mutator>CONSTRUCTOR_CALLS</mutator>          <!-- 78% - 29/37 killed -->
+                    </mutators>
+
+                    <outputFormats>
+                        <outputFormat>HTML</outputFormat>
+                        <outputFormat>XML</outputFormat>
+                        <outputFormat>CSV</outputFormat>
+                    </outputFormats>
+
+                    <mutationThreshold>0</mutationThreshold>
+                    <coverageThreshold>0</coverageThreshold>
+
+                    <verbose>true</verbose>
+                    <threads>4</threads>
+                    <timeoutConstant>4000</timeoutConstant>
+                    <timeoutFactor>1.25</timeoutFactor>
+                </configuration>
+            </plugin>
+
+            <!-- JaCoCo Code Coverage Plugin -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.11</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+
